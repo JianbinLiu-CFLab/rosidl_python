@@ -11,6 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+#
+# Modifications Copyright (c) 2026 Jianbin Liu.
+#
+# Modifications by Jianbin Liu:
+# - Shortened generated Python extension CMake logical target names while preserving runtime module names.
 
 find_package(python_cmake_module REQUIRED)
 find_package(PythonExtra REQUIRED)
@@ -173,7 +178,11 @@ foreach(_typesupport_impl ${_typesupport_impls})
     continue()
   endif()
 
-  set(_target_name "${PROJECT_NAME}_s__${_typesupport_impl}")
+  set(_runtime_name "${PROJECT_NAME}_s__${_typesupport_impl}")
+  list(FIND _typesupport_impls ${_typesupport_impl} _typesupport_index)
+  # Keep the Python extension module name stable for generated imports, but
+  # use a short logical CMake target name so MSVC object paths stay bounded.
+  set(_target_name "${PROJECT_NAME}__py_${_typesupport_index}")
 
   python3_add_library(${_target_name} MODULE
     ${_generated_extension_${_typesupport_impl}_files}
@@ -190,6 +199,7 @@ foreach(_typesupport_impl ${_typesupport_impls})
   set_target_properties(${_target_name} PROPERTIES COMPILE_OPTIONS "${_extension_compile_flags}")
 
   set_target_properties(${_target_name} PROPERTIES
+    OUTPUT_NAME ${_runtime_name}
     LIBRARY_OUTPUT_DIRECTORY ${_output_path}
     RUNTIME_OUTPUT_DIRECTORY ${_output_path})
 
