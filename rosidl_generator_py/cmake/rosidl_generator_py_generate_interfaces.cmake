@@ -11,6 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+#
+# Modifications Copyright (c) 2026 Jianbin Liu.
+#
+# Modifications by Jianbin Liu:
+# - Shortened generated Python extension CMake logical target names while preserving runtime module names.
 
 find_package(rmw REQUIRED)
 find_package(rosidl_runtime_c REQUIRED)
@@ -220,8 +225,10 @@ foreach(_typesupport_impl ${_typesupport_impls})
     continue()
   endif()
 
-  set(_pyext_suffix "__pyext")
-  set(_target_name "${PROJECT_NAME}__${_typesupport_impl}${_pyext_suffix}")
+  list(FIND _typesupport_impls ${_typesupport_impl} _typesupport_index)
+  # Keep the Python extension module name stable for generated imports (set_properties sets
+  # OUTPUT_NAME), but use a short logical CMake target name so MSVC object paths stay bounded.
+  set(_target_name "${PROJECT_NAME}__py_${_typesupport_index}")
 
   add_library(${_target_name} SHARED
     ${_generated_extension_${_typesupport_impl}_files}
